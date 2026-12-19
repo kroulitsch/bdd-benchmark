@@ -23,6 +23,7 @@ clean-results-%:
 
 r-%:
 	./scripts/run.sh $*
+	./scripts/parse_results.sh $*
 
 results/%:
 	./scripts/run.sh $*

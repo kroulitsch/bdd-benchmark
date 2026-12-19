@@ -1,0 +1,97 @@
+# Vim cached files
+*.swp
+*.swo
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.out
+*.app
+
+# the build directory
+build/
+Testing/
+build-wasm/
+
+# Nix
+result
+result-*
+
+# direnv
+.direnv
+
+coverage.info
+cov_html
+VERSION
+
+# Environment related
+.DS_Store
+.vscode/
+.idea/
+.venv
+.cache
+.ccls-cache
+
+# Python binding related
+.ipynb_checkpoints/
+**/__pycache__/
+
+# Code coverage profiles and other test artifacts
+*.out
+!examples/mata-script/*.out
+coverage.*
+*.coverprofile
+profile.cov
+
+# Performance and profiling tests
+# The generated `jobs/*.yaml`, `inputs/*.input` and `src/utils/config.hh` now land in the build
+#  directory, so they no longer need an ignore rule here. In-source copies left by an older checkout
+#  are deleted by `tests-integration/CMakeLists.txt` at configure time.
+tests-integration/pycobench.tasks
+tests-integration/results/*.csv
+tests-integration/results/*.out
+tests-integration/results/*.output
+
+# debug.log
+
+# Test binary, built with `go test -c`
+# *.test
+
+# Dependency directories
+# vendor/
+
+# Environent files.
+.env.private
+.envrc.private
+
+# Generated files of the playground on the website (just site playground)
+site/playground/mata-playground.js
+site/playground/mata-playground.wasm
+site/playground/mata-playground-script.js
+site/playground/mata_playground_script.wasm
+site/playground/vendor/

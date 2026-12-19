@@ -1,0 +1,93 @@
+#!/bin/bash
+
+if [ -z "$1" ]; then
+  echo "Použití: $0 <knihovna>"
+  exit 1
+fi
+
+LIB_ARG=$1
+
+BIN_DIR="./build/src"
+OUT_DIR="./results_${LIB_ARG}_bdd"
+BENCH_DIR="./benchmarks"
+
+mkdir -p "$OUT_DIR"
+
+cleanup() {
+  trap - SIGINT SIGTERM
+  echo -e "\n\e[31m[USER INTERCEPTION]\e[0m"
+  pkill -9 "${LIB_ARG}_"
+  pkill -9 timeout
+  kill -9 -$$
+  exit 1
+}
+
+trap cleanup SIGINT SIGTERM
+
+# ulimit nastaven na 12 GiB
+ulimit -v 12582912
+
+MEM_LIMIT="8000"
+
+TIMEOUT_VAL="190s"
+
+echo "======================================================"
+echo " Benchmark: $LIB_ARG"
+echo " RAM $MEM_LIMIT MB"
+echo " Swap 16 GB"
+echo "======================================================"
+
+# Filtrujeme binárky
+for binary in "$BIN_DIR"/${LIB_ARG}_*_bdd; do
+  if [[ -f "$binary" && -x "$binary" ]]; then
+    filename=$(basename "$binary")
+    params=""
+
+    # Přiřazení parametrů podle typu benchmarku
+    case "$filename" in
+      *"_apply_"*)
+        params="-f $BENCH_DIR/apply/x255.bdd -f $BENCH_DIR/apply/x0_xnor_x1.bdd -o or" ;;
+      *"_cnf_"*)
+        params="-f $BENCH_DIR/cnf/sample.cnf" ;;
+      *"_game-of-life_"*)
+         params="-n 4 -n 3 -s none" ;;
+      *"_hamiltonian_"*)
+        params="-n 5 -n 4 -e binary" ;;
+      *"_mcnet_"*)
+        params="-f $BENCH_DIR/mcnet/pyboolnet.b.sbml -a reachable" ;;
+      *"_picotrav_"*)
+        params="-f $BENCH_DIR/picotrav/not_b.blif -o df_level" ;;
+      *"_qbf_"*)
+       params="-f $BENCH_DIR/qbf/example_b.exists.qcir -o df" ;;
+      *"_queens_"*)
+       params="-n 8" ;;
+      *"_relprod_"*)
+       params="-r $BENCH_DIR/relprod/merge/relation.bdd -s $BENCH_DIR/relprod/merge/states_all.bdd -o prev" ;;
+      *"_tic-tac-toe_"*)
+       params="-n 20" ;;
+
+    esac
+
+    if [ ! -z "$params" ]; then
+      printf "Running %-25s " "$filename"
+     
+      CURRENT_MEM="$MEM_LIMIT"
+
+      timeout $TIMEOUT_VAL "$binary" -M $CURRENT_MEM $params > "$OUT_DIR/${filename}.json" 2> "$OUT_DIR/${filename}.log" & wait $!
+     
+      status=$?
+      if [ $status -eq 0 ] || [ $status -eq 1 ]; then
+        echo -e "\e[32m[OK]\e[0m"
+      elif [ $status -eq 124 ]; then
+        echo -e "\e[33m[TIMEOUT]\e[0m"
+      else
+        echo -e "\e[31m[OOM/FAIL $status]\e[0m"
+      fi
+    fi
+  fi
+done
+
+echo "======================================================"
+echo "Results in $OUT_DIR"
+
+./parse_results.sh "$LIB_ARG"

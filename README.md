@@ -52,3 +52,7 @@ make compare
 All outputs are stored under `./results/<lib>/`:
 - `*.json` – raw benchmark output
 - `results.csv` – parsed summary (`Testcase,Nodes,Time(ms)`)
+
+## Known Issues
+
+- **CUDD `game-of-life` runtime:** The `game-of-life` benchmark with CUDD takes ~5 seconds, whereas all other libraries complete it in ~30 ms. This is likely a bug or performance anomaly in the CUDD benchmark/implementation.

@@ -5,6 +5,7 @@ LIBS := mata adiar cal cudd libbdd oxidd sylvan
 all: config build
 
 config:
+	git submodule update --init --recursive
 	CXX=g++-14 cmake -B build -DCMAKE_BUILD_TYPE=Release
 
 build:
@@ -15,7 +16,7 @@ clean: clean-build clean-results clean-results-advanced
 
 clean-build:
 	rm -rf build/
-	rm -f bin/mata*
+	rm -f bin/*
 
 clean-results:
 	rm -rf results/

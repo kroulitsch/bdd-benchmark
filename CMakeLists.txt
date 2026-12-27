@@ -54,33 +54,97 @@ message(STATUS "")
 # External
 # ============================================================================ #
 
-# MATA (only BDD package compiled in this repo)
+# ---------------------------------------------------------------------------- #
+# BDD Packages
+
+# Adiar Package (Steffan Sølvsten - Aarhus University, Denmark)
+option(ADIAR "Build for Adiar" ON)
+if (ADIAR)
+  if (BDD_BENCHMARK_STATS)
+    set(ADIAR_STATS ON)
+  endif(BDD_BENCHMARK_STATS)
+
+  add_subdirectory (external/adiar adiar EXCLUDE_FROM_ALL)
+endif(ADIAR)
+
+# BuDDy Package (Jørn Lind-Nielsen - Copenhagen University, Denmark)
+option(BUDDY "Build for BuDDy" ON)
+if (BUDDY)
+  set(BUDDY_EXAMPLES OFF)
+  if (BDD_BENCHMARK_STATS)
+    set(BUDDY_STATS ON)
+  endif(BDD_BENCHMARK_STATS)
+
+  add_subdirectory (external/buddy buddy EXCLUDE_FROM_ALL)
+endif (BUDDY)
+
+# Cal Package (Jagesh Sanghavi, Rajeev Ranjan et al. - University of California, United States of America)
+option(CAL "Build for CAL" ON)
+if (CAL)
+  add_subdirectory (external/cal cal EXCLUDE_FROM_ALL)
+endif (CAL)
+
+# Biodivine/LibBDD (Samuel Pastva et al. - Institute of Science and Technology Austria)
+option(LIBBDD "Build for LibBDD" ON)
+if (LIBBDD)
+  add_subdirectory(external/lib-bdd-ffi lib-bdd-ffi EXCLUDE_FROM_ALL)
+endif (LIBBDD)
+
+# OxiDD (Nils Husung et al. - Saarland University, Germany and Eindhoven University of Technology, The Netherlands)
+option(OXIDD "Build for OxiDD" ON)
+if (OXIDD)
+  add_subdirectory(external/oxidd oxidd EXCLUDE_FROM_ALL)
+endif (OXIDD)
+
+# Sylvan Package (Tom van Dijk - University of Twente, Netherlands)
+option(SYLVAN "Build for Sylvan (Saarland & Eindhoven Univesity, Germany & Netherlands)" ON)
+if (SYLVAN)
+  if (BDD_BENCHMARK_STATS)
+    set(SYLVAN_STATS ON)
+  endif(BDD_BENCHMARK_STATS)
+
+  add_subdirectory (external/sylvan sylvan EXCLUDE_FROM_ALL)
+endif (SYLVAN)
+
+# CUDD Package (Fabio Somenzi - University of Colorado Boulder, United States of America)
+option(CUDD "Build for CUDD" ON)
+if (CUDD AND NOT TARGET cudd)
+  add_subdirectory(external/cudd cudd EXCLUDE_FROM_ALL)
+endif (CUDD AND NOT TARGET cudd)
+
+# MATA
 option(MATA "Build for Mata" ON)
 
 if (MATA AND NOT TARGET libmata)
-  set(MATA_WITH_CUDD OFF CACHE BOOL "" FORCE)
+  set(MATA_WITH_CUDD ON CACHE BOOL "" FORCE)
   set(MATA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
   set(MATA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
   set(MATA_BUILD_PYTHON OFF CACHE BOOL "" FORCE)
 
+  set(OLD_CMAKE_REQUIRED_FLAGS "${CMAKE_REQUIRED_FLAGS}")
+  set(CMAKE_REQUIRED_FLAGS "${CMAKE_REQUIRED_FLAGS} -std=c++23")
+  set(CMAKE_CXX_STANDARD 23)
   add_subdirectory(external/mata mata EXCLUDE_FROM_ALL)
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_REQUIRED_FLAGS "${OLD_CMAKE_REQUIRED_FLAGS}")
+
   include_directories(${PROJECT_SOURCE_DIR}/external/mata/include)
 endif()
 
 # ---------------------------------------------------------------------------- #
 # BLIF parser
-add_subdirectory(external/blifparse libblifparse EXCLUDE_FROM_ALL)
+add_subdirectory (external/blifparse libblifparse EXCLUDE_FROM_ALL)
 
 # Boost
 find_package(Boost REQUIRED)
 
 # XML parser
-add_subdirectory(external/pugixml pugixml EXCLUDE_FROM_ALL)
+add_subdirectory (external/pugixml pugixml EXCLUDE_FROM_ALL)
 
 # ============================================================================ #
 # Benchmarks
 # ============================================================================ #
-add_subdirectory(src)
+add_subdirectory (src)
 
 # ============================================================================ #
 # Formatting

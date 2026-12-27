@@ -1,6 +1,8 @@
-.PHONY: all build config clean clean-build clean-results run compare
+.PHONY: all build config clean clean-build clean-results clean-results-advanced run run-advanced compare verify
 
-all: build
+LIBS := mata adiar cal cudd libbdd oxidd sylvan
+
+all: config build
 
 config:
 	CXX=g++-14 cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -9,7 +11,7 @@ build:
 	@if [ ! -f build/CMakeCache.txt ]; then $(MAKE) config; fi
 	cmake --build build -j4 -- --no-print-directory
 
-clean: clean-build clean-results
+clean: clean-build clean-results clean-results-advanced
 
 clean-build:
 	rm -rf build/
@@ -18,12 +20,17 @@ clean-build:
 clean-results:
 	rm -rf results/
 
+clean-results-advanced:
+	rm -rf results_advanced/
+
 clean-results-%:
 	rm -rf results/$*
 
+clean-results-advanced-%:
+	rm -rf results_advanced/$*
+
 r-%:
 	./scripts/run.sh $*
-	./scripts/parse_results.sh $*
 
 results/%:
 	./scripts/run.sh $*
@@ -31,10 +38,21 @@ results/%:
 res-%: results/%
 	./scripts/parse_results.sh $*
 
-c-%: results/%
+c-%: results/mata results/%
 	./scripts/compare.sh mata $*
 
-run: r-mata r-cudd r-oxidd r-libbdd r-adiar
+run: $(addprefix r-,$(LIBS))
 
-compare: results/mata results/cudd results/oxidd results/libbdd results/adiar
-	./scripts/compare_avg.sh mata cudd oxidd libbdd adiar
+compare: $(addprefix results/,$(LIBS))
+	./scripts/compare_avg.sh $(LIBS)
+
+ra-%:
+	./scripts/run_advanced.sh $* 1
+
+results_advanced/%:
+	./scripts/run_advanced.sh $* 1
+
+run-advanced: $(addprefix ra-,$(LIBS))
+
+verify-%: results/
+	./scripts/verify_results.sh $*

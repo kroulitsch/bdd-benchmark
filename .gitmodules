@@ -1,0 +1,21 @@
+[submodule "external/cudd"]
+	path = external/cudd
+	url = https://github.com/ssoelvsten/cudd.git
+[submodule "external/adiar"]
+	path = external/adiar
+	url = https://github.com/SSoelvsten/adiar.git
+[submodule "external/oxidd"]
+	path = external/oxidd
+	url = https://github.com/OxiDD/oxidd.git
+[submodule "external/buddy"]
+	path = external/buddy
+	url = https://github.com/SSoelvsten/buddy.git
+[submodule "external/sylvan"]
+	path = external/sylvan
+	url = https://github.com/trolando/sylvan.git
+[submodule "external/cal"]
+	path = external/cal
+	url = https://github.com/SSoelvsten/cal.git
+[submodule "external/libbdd"]
+	path = external/libbdd
+	url = https://github.com/nhusung/lib-bdd-ffi.git
